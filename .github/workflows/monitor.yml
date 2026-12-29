@@ -18,6 +18,7 @@ jobs:
         env:
           WA_PHONE: ${{ secrets.WA_PHONE }}
           WA_APIKEY: ${{ secrets.WA_APIKEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python3 monitor_wtl.py
       - name: Zapisz log
         run: |

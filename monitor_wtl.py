@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # MONITOR sklepu (29.12.2026): co 15 min sprawdza platformę WTL (koszyki) i landingi.
 # Zapis: logi/RRRR-MM-DD.csv (każde sprawdzenie), AWARIE.md (początek/koniec awarii), stan.json.
-# Wersja chmurowa (GitHub Actions): powiadomienie na WhatsApp (CallMeBot) przy awarii i po powrocie. Tylko czyta strony, niczego nie zmienia.
+# Wersja chmurowa (GitHub Actions): powiadomienie na telefon (ntfy; WhatsApp gdy będzie klucz) przy awarii i po powrocie. Tylko czyta strony, niczego nie zmienia.
 import csv, json, os, subprocess, time, urllib.request, urllib.parse, datetime as dt
 from zoneinfo import ZoneInfo
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -28,11 +28,19 @@ def sprawdz(url, min_b):
     ok = kod == 200 and len(b) >= min_b
     return kod, len(b), ms, "OK" if ok else ("PUSTA STRONA" if kod == 200 else f"BŁĄD {kod}")
 def powiadom(tytul, tekst):
+    topic = os.environ.get("NTFY_TOPIC")
+    if topic:                                   # powiadomienie na telefon (aplikacja ntfy)
+        try:
+            req = urllib.request.Request("https://ntfy.sh/" + topic, data=tekst.encode("utf-8"),
+                  headers={"Title": tytul.encode("utf-8").decode("latin-1", "ignore") if False else tytul.encode("ascii","ignore").decode() or "MONITOR",
+                           "Priority": "urgent" if "NIE" in tytul else "default", "Tags": "rotating_light" if "NIE" in tytul else "white_check_mark"})
+            print("ntfy:", urllib.request.urlopen(req, timeout=30).status)
+        except Exception as e: print("ntfy błąd:", e)
     tel, key = os.environ.get("WA_PHONE"), os.environ.get("WA_APIKEY")
-    if not (tel and key): print("brak WA_PHONE/WA_APIKEY, pomijam WhatsApp"); return
-    q = urllib.parse.urlencode({"phone": tel, "text": f"*{tytul}*\n{tekst}", "apikey": key})
-    try: print("WhatsApp:", urllib.request.urlopen("https://api.callmebot.com/whatsapp.php?" + q, timeout=30).status)
-    except Exception as e: print("WhatsApp błąd:", e)
+    if tel and key:                             # WhatsApp (CallMeBot), gdy będzie klucz
+        q = urllib.parse.urlencode({"phone": tel, "text": f"*{tytul}*\n{tekst}", "apikey": key})
+        try: print("WhatsApp:", urllib.request.urlopen("https://api.callmebot.com/whatsapp.php?" + q, timeout=30).status)
+        except Exception as e: print("WhatsApp błąd:", e)
 teraz = dt.datetime.now(ZoneInfo("Europe/Warsaw")).replace(tzinfo=None)
 stan_p = os.path.join(TU, "stan.json")
 stan = json.load(open(stan_p)) if os.path.exists(stan_p) else {}
@@ -59,8 +67,8 @@ with open(log_p, "a", newline="", encoding="utf-8") as f:
             open(os.path.join(TU, "AWARIE.md"), "a", encoding="utf-8").write(f"- {teraz:%d.%m.%Y %H:%M} KONIEC awarii: {nazwa}, trwała ok. {minuty} min\n")
         elif wynik == "OK":
             stan[nazwa] = {"wynik": "OK"}
-if padly: powiadom("MONITOR: NIE DZIAŁA", "\n".join(padly) + "\nSprawdź i ewentualnie zatrzymaj reklamy.")
-if wrocily: powiadom("MONITOR: znowu działa", "\n".join(wrocily))
+if padly: powiadom("MONITOR: NIE DZIALA", "\n".join(padly) + "\nSprawdź i ewentualnie zatrzymaj reklamy.")
+if wrocily: powiadom("MONITOR: znowu dziala", "\n".join(wrocily))
 stan["_ostatnie_sprawdzenie"] = teraz.isoformat(timespec="minutes")
 json.dump(stan, open(stan_p, "w"), ensure_ascii=False, indent=1)
 print(teraz.strftime("%H:%M"), "sprawdzone", len(STRONY))

@@ -1,0 +1,8 @@
+godzina;strona;kod;bajty;czas_ms;wynik
+18:33;WTL strona główna;200;71903;1390;OK
+18:33;WTL koszyk Planer (reklamy);200;144536;1073;OK
+18:33;WTL koszyk Kalendarz (reklamy);200;144611;1069;OK
+18:33;WTL koszyk Planer (newsletter);200;149106;846;OK
+18:33;WTL koszyk Kalendarz (newsletter);200;149189;1052;OK
+18:33;Landing Planer;200;122308;605;OK
+18:33;Landing Kalendarz;200;95170;490;OK

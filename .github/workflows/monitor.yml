@@ -1,0 +1,28 @@
+name: Monitor sklepu (WTL + landingi)
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdz strony
+        env:
+          WA_PHONE: ${{ secrets.WA_PHONE }}
+          WA_APIKEY: ${{ secrets.WA_APIKEY }}
+        run: python3 monitor_wtl.py
+      - name: Zapisz log
+        run: |
+          git config user.name "monitor-bot"
+          git config user.email "monitor-bot@users.noreply.github.com"
+          git add logi stan.json AWARIE.md 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "monitor $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
+          git pull --rebase -q && git push -q

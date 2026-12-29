@@ -27,13 +27,16 @@ def sprawdz(url, min_b):
     ms = int((time.time()-t0)*1000)
     ok = kod == 200 and len(b) >= min_b
     return kod, len(b), ms, "OK" if ok else ("PUSTA STRONA" if kod == 200 else f"BŁĄD {kod}")
+_h = dt.datetime.now(ZoneInfo("Europe/Warsaw")).hour
+NOC = _h >= 23 or _h < 7   # decyzja Zuzy 29.12: w nocy bez wibracji i dźwięku
 def powiadom(tytul, tekst):
     topic = os.environ.get("NTFY_TOPIC")
     if topic:                                   # powiadomienie na telefon (aplikacja ntfy)
         try:
             req = urllib.request.Request("https://ntfy.sh/" + topic, data=tekst.encode("utf-8"),
                   headers={"Title": tytul,  # nagłówek HTTP: tylko ASCII, stąd tytuły bez polskich znaków
-                           "Priority": "urgent" if "NIE" in tytul else "default", "Tags": "rotating_light" if "NIE" in tytul else "white_check_mark"})
+                           "Priority": "low" if NOC else ("urgent" if "NIE" in tytul else "default"),  # 23:00-7:00 po cichu
+                           "Tags": "rotating_light" if "NIE" in tytul else "white_check_mark"})
             print("ntfy:", urllib.request.urlopen(req, timeout=30).status)
         except Exception as e: print("ntfy błąd:", e)
     tel, key = os.environ.get("WA_PHONE"), os.environ.get("WA_APIKEY")

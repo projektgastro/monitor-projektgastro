@@ -32,7 +32,7 @@ def powiadom(tytul, tekst):
     if topic:                                   # powiadomienie na telefon (aplikacja ntfy)
         try:
             req = urllib.request.Request("https://ntfy.sh/" + topic, data=tekst.encode("utf-8"),
-                  headers={"Title": tytul.encode("utf-8").decode("latin-1", "ignore") if False else tytul.encode("ascii","ignore").decode() or "MONITOR",
+                  headers={"Title": tytul,  # nagłówek HTTP: tylko ASCII, stąd tytuły bez polskich znaków
                            "Priority": "urgent" if "NIE" in tytul else "default", "Tags": "rotating_light" if "NIE" in tytul else "white_check_mark"})
             print("ntfy:", urllib.request.urlopen(req, timeout=30).status)
         except Exception as e: print("ntfy błąd:", e)

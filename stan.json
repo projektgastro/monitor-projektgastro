@@ -15,10 +15,12 @@
   "wynik": "OK"
  },
  "Landing Planer": {
-  "wynik": "OK"
+  "wynik": "URLError",
+  "od": "2027-01-01T08:46"
  },
  "Landing Kalendarz": {
-  "wynik": "OK"
+  "wynik": "URLError",
+  "od": "2027-01-01T08:46"
  },
- "_ostatnie_sprawdzenie": "2027-01-01T01:51"
+ "_ostatnie_sprawdzenie": "2027-01-01T08:46"
 }
